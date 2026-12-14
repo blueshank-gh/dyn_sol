@@ -16,13 +16,15 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install clang-format
-        run: pipx install clang-format==20.1.8
+        run: |
+          python3 -m venv "$RUNNER_TEMP/clang-format"
+          "$RUNNER_TEMP/clang-format/bin/pip" install --quiet "clang-format==20.1.8"
       - name: Check formatting
         run: |
           files=$(git ls-files '*.cpp' '*.hpp' '*.h' | grep -v '^lua/' || true)
-          "$HOME/.local/bin/clang-format" --dry-run --Werror $files
+          "$RUNNER_TEMP/clang-format/bin/clang-format" --dry-run --Werror $files
 
   build:
     runs-on: ${{ matrix.os }}
@@ -32,7 +34,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         lua: ['51', '52', '53', '54', '55', 'jit']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Configure
         if: runner.os != 'Windows'
         run: cmake -S . -B build -DDYN_SOL_LUA=${{ matrix.lua }} -DDYN_SOL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -Wpedantic"
@@ -52,7 +54,7 @@ jobs:
       CC: clang
       CXX: clang++
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Configure
         run: cmake -S . -B build -DDYN_SOL_LUA=${{ matrix.lua }} -DDYN_SOL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -Wpedantic"
       - name: Build
@@ -70,7 +72,7 @@ jobs:
           - { lua: '54', package: liblua5.4-0, library: liblua5.4.so.0 }
           - { lua: 'jit', package: libluajit-5.1-2, library: libluajit-5.1.so.2 }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install Lua
         run: |
           sudo apt-get update
