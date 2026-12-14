@@ -1,0 +1,44 @@
+# Build output
+/build/
+/build-*/
+/out/
+/dist/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# Visual Studio
+/.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.user
+*.suo
+
+# Object files, libraries, symbols
+*.obj
+*.o
+*.so
+*.dll
+*.dylib
+*.lib
+*.a
+*.exp
+*.pdb
+*.ilk
+*.idb
+*.ipdb
+*.tlog
+
+# Logs and dumps
+*.log
+*.dmp
+*.tmp
+
+# OS junk
+Thumbs.db
+desktop.ini

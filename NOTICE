@@ -1,0 +1,7 @@
+DynSOL
+Copyright 2026 Blueshank
+
+DynSOL is a dynamic Lua ABI shim for sol2/sol3.
+
+This product includes third-party software.
+See THIRD_PARTY_NOTICES.md for third-party licenses and attributions.
