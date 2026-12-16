@@ -32,7 +32,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        lua: ['51', '52', '53', '54', '55', 'jit']
+        lua: ['51', '52', '53', '54', '55', 'jit', 'luau']
     steps:
       - uses: actions/checkout@v5
       - name: Configure
@@ -49,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lua: ['51', '52', '53', '54', '55', 'jit']
+        lua: ['51', '52', '53', '54', '55', 'jit', 'luau']
     env:
       CC: clang
       CXX: clang++
@@ -84,6 +84,24 @@ jobs:
           echo "DYN_SOL_TEST_LUA_LIBRARY=$lib" >> "$GITHUB_ENV"
       - name: Configure
         run: cmake -S . -B build -DDYN_SOL_LUA=${{ matrix.lua }} -DDYN_SOL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release -DDYN_SOL_TEST_LUA_LIBRARY="$DYN_SOL_TEST_LUA_LIBRARY"
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  runtime-luau:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build Luau
+        run: |
+          git clone --depth 1 --branch 0.750 https://github.com/luau-lang/luau "$RUNNER_TEMP/luau"
+          cmake -S "$RUNNER_TEMP/luau" -B "$RUNNER_TEMP/luau-build" -DCMAKE_BUILD_TYPE=Release -DLUAU_BUILD_CLI=OFF -DLUAU_BUILD_TESTS=OFF -DLUAU_EXTERN_C=ON -DLUAU_BUILD_SHARED=ON
+          cmake --build "$RUNNER_TEMP/luau-build" --target Luau.VM --parallel
+          echo "DYN_SOL_TEST_LUA_LIBRARY=$RUNNER_TEMP/luau-build/libLuau.VM.so" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/luau-build:$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+      - name: Configure
+        run: cmake -S . -B build -DDYN_SOL_LUA=luau -DDYN_SOL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release -DDYN_SOL_TEST_LUA_LIBRARY="$DYN_SOL_TEST_LUA_LIBRARY"
       - name: Build
         run: cmake --build build --parallel
       - name: Test

@@ -4,6 +4,13 @@
 #include <cstring>
 #include <string>
 
+#if defined(DYN_SOL_USE_LUAU)
+static const unsigned char luau_smoke_bytecode[] = { 0x0e, 0x03, 0x01, 0x07, 0x64, 0x79, 0x6e, 0x5f, 0x73, 0x6f, 0x6c, 0x00, 0x01, 0x2f, 0x03, 0x00,
+                                                     0x00, 0x01, 0x0a, 0x00, 0x05, 0x41, 0x00, 0x00, 0x00, 0x04, 0x00, 0x2a, 0x00, 0x05, 0x01, 0x00,
+                                                     0x00, 0x04, 0x02, 0x04, 0x00, 0x16, 0x00, 0x04, 0x00, 0x01, 0x03, 0x01, 0x00, 0x01, 0x00, 0x01,
+                                                     0x18, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+#endif
+
 static int fail(const std::string& message)
 {
     std::fprintf(stderr, "dyn_sol_smoke: %s\n", message.c_str());
@@ -39,8 +46,19 @@ int main(int argc, char** argv)
         return fail("luaL_newstate returned null");
 
     const char* chunk = "return 6 * 7, 'dyn' .. '_sol', #'abcd'";
+#if defined(DYN_SOL_USE_LUAU)
+    int load_status = luaL_loadstring(L, chunk);
+    if (load_status != 0 && dyn_sol::is_missing("luau_compile"))
+    {
+        lua_settop(L, 0);
+        load_status = luau_load(L, "smoke", reinterpret_cast<const char*>(luau_smoke_bytecode), sizeof(luau_smoke_bytecode), 0);
+    }
+    if (load_status != 0)
+        return fail("luaL_loadstring failed: " + stack_message(L));
+#else
     if (luaL_loadstring(L, chunk) != 0)
         return fail("luaL_loadstring failed: " + stack_message(L));
+#endif
 
     if (lua_pcall(L, 0, 3, 0) != 0)
         return fail("lua_pcall failed: " + stack_message(L));

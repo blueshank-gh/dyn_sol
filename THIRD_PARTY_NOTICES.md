@@ -1,6 +1,6 @@
 # Third-party notices
 
-DynSOL vendors the public headers of the Lua and LuaJIT interpreters under `lua/` so the shim can provide matching prototypes for each supported ABI.
+DynSOL vendors the public headers of the Lua, LuaJIT, and Luau interpreters under `lua/` so the shim can provide matching prototypes for each supported ABI.
 No Lua runtime is bundled and no Lua source is compiled.
 
 ## Lua
@@ -20,6 +20,15 @@ No Lua runtime is bundled and no Lua source is compiled.
 - Copyright: Mike Pall
 - Headers: `lua/jit/`
 - License text: see the copyright notice at the end of each header
+
+## Luau
+
+- Version: 0.750
+- License: MIT
+- Upstream: https://github.com/luau-lang/luau
+- Copyright: Roblox Corporation and Lua.org, PUC-Rio
+- Headers: `lua/luau/`
+- License text: see the license notice at the top of each header
 
 ## sol2
 

@@ -4,7 +4,7 @@
     !!! Please include this header BEFORE SOL3 is included into your projects !!!
     !!! Make sure you have the correct lua headers (not actual source code) !!!
     !!! Make sure to create "fake" headers of lua.h, luaconf.h, lauxlib.h, lualib.h, luajit.h !!!
-    LuaU support will come around once SOL is ready.
+    LuaU support requires a Luau-aware SOL fork.
 */
 
 #ifdef DYN_SOL_ENABLE
@@ -35,10 +35,18 @@
             #include "lua/jit/lauxlib.h"
             #include "lua/jit/lualib.h"
             #include "lua/jit/luajit.h"
+        #elif defined(DYN_SOL_USE_LUAU)
+            #include "lua/luau/lua.h"
+            #include "lua/luau/lualib.h"
+            #include "lua/luau/luacode.h"
         #else
             #include "lua/5.1/lua.h"
             #include "lua/5.1/lauxlib.h"
             #include "lua/5.1/lualib.h"
+        #endif
+
+        #if defined(DYN_SOL_USE_LUAU)
+            #define DYN_SOL_LUAU_HEADERS_INCLUDED
         #endif
     #endif
 
