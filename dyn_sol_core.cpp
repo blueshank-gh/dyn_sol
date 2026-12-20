@@ -5,6 +5,7 @@
 
 #if defined(DYN_SOL_USE_LUAU)
     #include "lua.h"
+    #include "luacode.h"
     #include <cstdlib>
 #endif
 
@@ -74,8 +75,11 @@ namespace dyn_sol
         }
         if (!api.luau_compile)
             return luau_load_error(L, "Luau compiler is not available (luau_compile was not exported)");
+        lua_CompileOptions options = {};
+        options.optimizationLevel = 0;
+        options.debugLevel = 1;
         size_t bytecode_size = 0;
-        char* bytecode = api.luau_compile(data, size, nullptr, &bytecode_size);
+        char* bytecode = api.luau_compile(data, size, &options, &bytecode_size);
         if (!bytecode)
             return luau_load_error(L, "out of memory");
         const int status = api.luau_load(L, chunkname, bytecode, bytecode_size, 0);

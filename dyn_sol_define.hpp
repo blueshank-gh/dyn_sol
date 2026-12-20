@@ -21,6 +21,24 @@ using _lua_Destructor = dyn_sol::lua_Destructor;
 using _lua_VectorType = dyn_sol::lua_VectorType;
 using _lua_Reader = dyn_sol::lua_Reader;
 
+    #undef lua_pushcclosure
+    #undef lua_pushcfunction
+
+inline void(lua_pushcclosure)(lua_State* L, _lua_CFunction fn, int n)
+{
+    dyn_sol::api.lua_pushcclosurek(L, fn, nullptr, n, nullptr);
+}
+
+inline void(lua_pushcclosure)(lua_State* L, _lua_CFunction fn, const char* debugname, int n)
+{
+    dyn_sol::api.lua_pushcclosurek(L, fn, debugname, n, nullptr);
+}
+
+inline void(lua_pushcfunction)(lua_State* L, _lua_CFunction fn)
+{
+    dyn_sol::api.lua_pushcclosurek(L, fn, nullptr, 0, nullptr);
+}
+
 inline lua_State*(lua_newstate)(_lua_Alloc f, void* ud)
 {
     return dyn_sol::api.lua_newstate(f, ud);
