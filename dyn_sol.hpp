@@ -20,6 +20,7 @@
 
     #if defined(DYN_SOL_USE_LUAU)
         #define DYN_SOL_LUAU_HEADERS_INCLUDED
+        #include "dyn_sol_luau_direct.hpp"
     #endif
 
     #include "dyn_sol_core.hpp"

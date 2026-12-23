@@ -91,6 +91,7 @@ Optional symbols such as `lua_isyieldable` receive a small stub when the host do
 Define `DYN_SOL_DIRECT` to link the Lua C API directly instead of resolving it at load time.\
 Lunapack defines `LUNAPACK_DIRECT_LUA` for direct-link recipes, and DynSOL treats it as `DYN_SOL_DIRECT`.\
 In direct mode `dyn_sol.hpp` includes the selected Lua header set and skips the wrapper and macro redirections, so calls bind to the Lua symbols linked into the artifact.\
+For Luau, `dyn_sol_luau_direct.hpp` adds the missing `lua_pushcclosure` and `lua_pushcfunction` overloads, `luaL_ref`, `luaL_unref`, and the loadstring and loadbuffer loaders on top of `luau_compile` and `luau_load`.\
 `is_loaded` and `capability_check` return true, and `handle_from_self`, `handle_from_path`, `load_from_path`, and `bind_to_handle` succeed without opening a shared library.\
 The consumer links the matching Lua library, which Lunapack bundles for static, shared, and executable artifacts.\
 Set `DYN_SOL_DIRECT=ON` when configuring DynSOL with CMake to define `DYN_SOL_DIRECT` for downstream targets.
