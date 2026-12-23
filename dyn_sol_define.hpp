@@ -7,6 +7,8 @@
 
 #include "dyn_sol_core.hpp"
 
+#if !defined(DYN_SOL_DIRECT)
+
 #if defined(DYN_SOL_ENABLE) && defined(DYN_SOL_USE_LUAU)
 
     #include <cstdlib>
@@ -1842,5 +1844,7 @@ inline const char*(luaJIT_profile_dumpstack)(lua_State * L, const char* fmt, int
     return dyn_sol::api.luaJIT_profile_dumpstack(L, fmt, depth, len);
 }
     #endif
+
+#endif
 
 #endif

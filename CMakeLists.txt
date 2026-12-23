@@ -12,6 +12,7 @@ endif()
 
 set(DYN_SOL_LUA "54" CACHE STRING "Lua target family: 51, 52, 53, 54, 55, jit, or luau")
 set_property(CACHE DYN_SOL_LUA PROPERTY STRINGS 51 52 53 54 55 jit luau)
+option(DYN_SOL_DIRECT "Link the Lua C API directly instead of resolving it at load time" OFF)
 
 if(DYN_SOL_LUA STREQUAL "51")
     set(DYN_SOL_LUA_DEFINE DYN_SOL_USE_LUA51)
@@ -49,6 +50,10 @@ target_compile_definitions(dyn_sol
         ${DYN_SOL_LUA_DEFINE}
 )
 
+if(DYN_SOL_DIRECT)
+    target_compile_definitions(dyn_sol PUBLIC DYN_SOL_DIRECT)
+endif()
+
 target_include_directories(dyn_sol
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
@@ -57,7 +62,7 @@ target_include_directories(dyn_sol
 
 target_compile_features(dyn_sol PUBLIC cxx_std_20)
 
-if(UNIX AND NOT APPLE)
+if(UNIX AND NOT APPLE AND NOT DYN_SOL_DIRECT)
     target_link_libraries(dyn_sol PUBLIC ${CMAKE_DL_LIBS})
 endif()
 
@@ -67,6 +72,13 @@ if(DYN_SOL_BUILD_TESTS)
     set(DYN_SOL_TEST_LUA_LIBRARY "" CACHE FILEPATH "Path to the Lua shared library used by the smoke test")
     add_executable(dyn_sol_smoke tests/smoke.cpp)
     target_link_libraries(dyn_sol_smoke PRIVATE dyn_sol::dyn_sol)
+    if(DYN_SOL_DIRECT)
+        if(DYN_SOL_TEST_LUA_LIBRARY)
+            target_link_libraries(dyn_sol_smoke PRIVATE "${DYN_SOL_TEST_LUA_LIBRARY}")
+        else()
+            message(WARNING "DYN_SOL_DIRECT tests need DYN_SOL_TEST_LUA_LIBRARY to link against Lua.")
+        endif()
+    endif()
     add_test(NAME dyn_sol_smoke COMMAND dyn_sol_smoke "${DYN_SOL_TEST_LUA_LIBRARY}")
     set_tests_properties(dyn_sol_smoke PROPERTIES SKIP_RETURN_CODE 77)
 endif()

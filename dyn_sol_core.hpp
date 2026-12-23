@@ -5,6 +5,10 @@
 
 #pragma once
 
+#if defined(LUNAPACK_DIRECT_LUA) && !defined(DYN_SOL_DIRECT)
+    #define DYN_SOL_DIRECT
+#endif
+
 #ifdef SOL_LUA_VERSION_HPP
     #error "dyn_sol.hpp must be included before sol.hpp to correctly redirect Lua API symbols"
 #endif

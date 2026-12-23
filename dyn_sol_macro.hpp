@@ -7,6 +7,8 @@
 
 #include "dyn_sol_core.hpp"
 
+#if !defined(DYN_SOL_DIRECT)
+
 #if defined(DYN_SOL_ENABLE) && defined(DYN_SOL_USE_LUAU)
 
     #define LUA_NUMBER dyn_sol::lua_Number
@@ -461,5 +463,7 @@
         #define luaJIT_profile_stop dyn_sol::api.luaJIT_profile_stop
         #define luaJIT_profile_dumpstack dyn_sol::api.luaJIT_profile_dumpstack
     #endif
+
+#endif
 
 #endif

@@ -21,6 +21,56 @@ namespace dyn_sol
 {
     lua_api_table api = {};
 
+#if defined(DYN_SOL_DIRECT)
+    bool handle_from_path(const char*, std::string*)
+    {
+        return true;
+    }
+
+    bool handle_from_self(std::string*)
+    {
+        return true;
+    }
+
+    bool load_from_path(const char*, std::string*)
+    {
+        return true;
+    }
+
+    bool bind_to_handle(dyn_handle_t, std::string*)
+    {
+        return true;
+    }
+
+    void unload()
+    {
+    }
+
+    bool is_loaded()
+    {
+        return true;
+    }
+
+    bool is_missing(std::string)
+    {
+        return false;
+    }
+
+    bool capability_check(std::string*)
+    {
+        return true;
+    }
+
+    std::vector<std::string> unresolved_symbols()
+    {
+        return {};
+    }
+
+    std::vector<std::string> unresolved_optional_symbols()
+    {
+        return {};
+    }
+#else
     static std::vector<std::string> g_missing_required;
     static std::vector<std::string> g_missing_optional;
 
@@ -959,4 +1009,5 @@ namespace dyn_sol
         }
         return out;
     }
+#endif
 } // namespace dyn_sol
