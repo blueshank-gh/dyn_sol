@@ -9,9 +9,9 @@
 
 #if !defined(DYN_SOL_DIRECT)
 
-#if defined(DYN_SOL_ENABLE) && defined(DYN_SOL_USE_LUAU)
+    #if defined(DYN_SOL_ENABLE) && defined(DYN_SOL_USE_LUAU)
 
-    #include <cstdlib>
+        #include <cstdlib>
 
 using _lua_Number = dyn_sol::lua_Number;
 using _lua_Integer = dyn_sol::lua_Integer;
@@ -23,8 +23,8 @@ using _lua_Destructor = dyn_sol::lua_Destructor;
 using _lua_VectorType = dyn_sol::lua_VectorType;
 using _lua_Reader = dyn_sol::lua_Reader;
 
-    #undef lua_pushcclosure
-    #undef lua_pushcfunction
+        #undef lua_pushcclosure
+        #undef lua_pushcfunction
 
 inline void(lua_pushcclosure)(lua_State* L, _lua_CFunction fn, int n)
 {
@@ -300,17 +300,17 @@ inline void(lua_pushlightuserdatatagged)(lua_State* L, void* p, int tag)
     return dyn_sol::api.lua_pushlightuserdatatagged(L, p, tag);
 }
 
-    #if defined(LUA_VECTOR_SIZE) && LUA_VECTOR_SIZE == 4
+        #if defined(LUA_VECTOR_SIZE) && LUA_VECTOR_SIZE == 4
 inline void(lua_pushvector)(lua_State* L, _lua_VectorType x, _lua_VectorType y, _lua_VectorType z, _lua_VectorType w)
 {
     return dyn_sol::api.lua_pushvector(L, x, y, z, w);
 }
-    #else
+        #else
 inline void(lua_pushvector)(lua_State* L, _lua_VectorType x, _lua_VectorType y, _lua_VectorType z)
 {
     return dyn_sol::api.lua_pushvector(L, x, y, z);
 }
-    #endif
+        #endif
 
 inline void*(lua_newuserdatatagged)(lua_State * L, size_t sz, int tag)
 {
@@ -831,7 +831,7 @@ inline const char*(lua_setupvalue)(lua_State * L, int funcindex, int n)
     return dyn_sol::api.lua_setupvalue(L, funcindex, n);
 }
 
-#elif defined(DYN_SOL_ENABLE)
+    #elif defined(DYN_SOL_ENABLE)
 
 using _lua_Number = dyn_sol::lua_Number;
 using _lua_Integer = dyn_sol::lua_Integer;
@@ -843,8 +843,8 @@ using _lua_Writer = dyn_sol::lua_Writer;
 using _lua_Reader = dyn_sol::lua_Reader;
 using _luaJIT_profile_callback = dyn_sol::luaJIT_profile_callback;
 
-    // State-management
-    #if defined(DYN_SOL_USE_LUA55)
+        // State-management
+        #if defined(DYN_SOL_USE_LUA55)
 inline lua_State*(lua_newstate)(_lua_Alloc f, void* ud, unsigned seed)
 {
     return dyn_sol::api.lua_newstate(f, ud, seed);
@@ -854,12 +854,12 @@ inline lua_State*(lua_newstate)(_lua_Alloc f, void* ud)
 {
     return dyn_sol::api.lua_newstate(f, ud, dyn_sol::api.luaL_makeseed ? dyn_sol::api.luaL_makeseed(nullptr) : 0u);
 }
-    #else
+        #else
 inline lua_State*(lua_newstate)(_lua_Alloc f, void* ud)
 {
     return dyn_sol::api.lua_newstate(f, ud);
 }
-    #endif
+        #endif
 inline void(lua_close)(lua_State* L)
 {
     return dyn_sol::api.lua_close(L);
@@ -875,8 +875,8 @@ inline _lua_CFunction(lua_atpanic)(lua_State* L, _lua_CFunction panicf)
     return dyn_sol::api.lua_atpanic(L, panicf);
 }
 
-    // Basic stack manipulation
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        // Basic stack manipulation
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline void(lua_remove)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_remove(L, idx);
@@ -891,12 +891,12 @@ inline void(lua_replace)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_replace(L, idx);
 }
-    #else
+        #else
 inline int(lua_absindex)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_absindex(L, idx);
 }
-    #endif
+        #endif
 inline int(lua_gettop)(lua_State* L)
 {
     return dyn_sol::api.lua_gettop(L);
@@ -911,12 +911,12 @@ inline void(lua_pushvalue)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_pushvalue(L, idx);
 }
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline void(lua_rotate)(lua_State* L, int idx, int n)
 {
     return dyn_sol::api.lua_rotate(L, idx, n);
 }
-    #endif
+        #endif
 inline int(lua_checkstack)(lua_State* L, int sz)
 {
     return dyn_sol::api.lua_checkstack(L, sz);
@@ -957,7 +957,7 @@ inline const char*(lua_typename)(lua_State * L, int tp)
 {
     return dyn_sol::api.lua_typename(L, tp);
 }
-    #if !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA54)
 inline int(lua_equal)(lua_State* L, int idx1, int idx2)
 {
     return dyn_sol::api.lua_equal(L, idx1, idx2);
@@ -967,14 +967,14 @@ inline int(lua_lessthan)(lua_State* L, int idx1, int idx2)
 {
     return dyn_sol::api.lua_lessthan(L, idx1, idx2);
 }
-    #endif
+        #endif
 inline int(lua_rawequal)(lua_State* L, int idx1, int idx2)
 {
     return dyn_sol::api.lua_rawequal(L, idx1, idx2);
 }
 
-    // Conversions
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        // Conversions
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline _lua_Number(lua_tonumber)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_tonumber(L, idx);
@@ -989,7 +989,7 @@ inline size_t(lua_objlen)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_objlen(L, idx);
 }
-    #else
+        #else
 inline _lua_Number(lua_tonumberx)(lua_State* L, int idx, int* isnum)
 {
     return dyn_sol::api.lua_tonumberx(L, idx, isnum);
@@ -999,18 +999,18 @@ inline _lua_Integer(lua_tointegerx)(lua_State* L, int idx, int* isnum)
 {
     return dyn_sol::api.lua_tointegerx(L, idx, isnum);
 }
-        #if defined(DYN_SOL_USE_LUA54)
+            #if defined(DYN_SOL_USE_LUA54)
 inline lua_Unsigned(lua_rawlen)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_rawlen(L, idx);
 }
-        #else
+            #else
 inline size_t(lua_rawlen)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_rawlen(L, idx);
 }
+            #endif
         #endif
-    #endif
 inline int(lua_toboolean)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_toboolean(L, idx);
@@ -1056,7 +1056,7 @@ inline void(lua_pushinteger)(lua_State* L, _lua_Integer n)
 {
     return dyn_sol::api.lua_pushinteger(L, n);
 }
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline const char*(lua_pushlstring)(lua_State * L, const char* s, size_t l)
 {
     return dyn_sol::api.lua_pushlstring(L, s, l);
@@ -1066,7 +1066,7 @@ inline const char*(lua_pushstring)(lua_State * L, const char* s)
 {
     return dyn_sol::api.lua_pushstring(L, s);
 }
-    #else
+        #else
 inline void(lua_pushlstring)(lua_State* L, const char* s, size_t l)
 {
     return dyn_sol::api.lua_pushlstring(L, s, l);
@@ -1076,7 +1076,7 @@ inline void(lua_pushstring)(lua_State* L, const char* s)
 {
     return dyn_sol::api.lua_pushstring(L, s);
 }
-    #endif
+        #endif
 inline const char*(lua_pushvfstring)(lua_State * L, const char* fmt, va_list argp)
 {
     return dyn_sol::api.lua_pushvfstring(L, fmt, argp);
@@ -1111,8 +1111,8 @@ inline int(lua_pushthread)(lua_State* L)
     return dyn_sol::api.lua_pushthread(L);
 }
 
-    // Get functions
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        // Get functions
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline int(lua_getglobal)(lua_State* L, const char* var)
 {
     return dyn_sol::api.lua_getglobal(L, var);
@@ -1137,18 +1137,18 @@ inline int(lua_rawgeti)(lua_State* L, int idx, _lua_Integer n)
 {
     return dyn_sol::api.lua_rawgeti(L, idx, n);
 }
-    #else
-        #if defined(DYN_SOL_USE_LUA52)
+        #else
+            #if defined(DYN_SOL_USE_LUA52)
 inline void(lua_getglobal)(lua_State* L, const char* var)
 {
     return dyn_sol::api.lua_getglobal(L, var);
 }
-        #else
+            #else
 inline void(lua_getglobal)(lua_State* L, const char* var)
 {
     return dyn_sol::api.lua_getfield(L, LUA_GLOBALSINDEX, var);
 }
-        #endif
+            #endif
 inline void(lua_gettable)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_gettable(L, idx);
@@ -1168,32 +1168,32 @@ inline void(lua_rawgeti)(lua_State* L, int idx, int n)
 {
     return dyn_sol::api.lua_rawgeti(L, idx, n);
 }
-    #endif
+        #endif
 inline void(lua_createtable)(lua_State* L, int narr, int nrec)
 {
     return dyn_sol::api.lua_createtable(L, narr, nrec);
 }
-    #if defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA54)
 inline void*(lua_newuserdatauv)(lua_State * L, size_t sz, int nuvalue)
 {
     return dyn_sol::api.lua_newuserdatauv(L, sz, nuvalue);
 }
-    #else
+        #else
 inline void*(lua_newuserdata)(lua_State * L, size_t sz)
 {
     return dyn_sol::api.lua_newuserdata(L, sz);
 }
-    #endif
+        #endif
 inline int(lua_getmetatable)(lua_State* L, int objindex)
 {
     return dyn_sol::api.lua_getmetatable(L, objindex);
 }
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline void(lua_getfenv)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_getfenv(L, idx);
 }
-    #endif
+        #endif
 
 // Set functions
 inline void(lua_settable)(lua_State* L, int idx)
@@ -1210,22 +1210,22 @@ inline void(lua_rawset)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_rawset(L, idx);
 }
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline void(lua_rawseti)(lua_State* L, int idx, _lua_Integer n)
 {
     return dyn_sol::api.lua_rawseti(L, idx, n);
 }
-    #else
+        #else
 inline void(lua_rawseti)(lua_State* L, int idx, int n)
 {
     return dyn_sol::api.lua_rawseti(L, idx, n);
 }
-    #endif
+        #endif
 inline int(lua_setmetatable)(lua_State* L, int objindex)
 {
     return dyn_sol::api.lua_setmetatable(L, objindex);
 }
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline int(lua_setfenv)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_setfenv(L, idx);
@@ -1235,15 +1235,15 @@ inline void(lua_setglobal)(lua_State* L, const char* name)
 {
     return dyn_sol::api.lua_setfield(L, LUA_GLOBALSINDEX, name);
 }
-    #else
+        #else
 inline void(lua_setglobal)(lua_State* L, const char* name)
 {
     return dyn_sol::api.lua_setglobal(L, name);
 }
-    #endif
+        #endif
 
-    // Call / protected call
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        // Call / protected call
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline void(lua_call)(lua_State* L, int nargs, int nresults)
 {
     return dyn_sol::api.lua_call(L, nargs, nresults);
@@ -1258,7 +1258,7 @@ inline int(lua_cpcall)(lua_State* L, _lua_CFunction func, void* ud)
 {
     return dyn_sol::api.lua_cpcall(L, func, ud);
 }
-    #else
+        #else
 inline void(lua_callk)(lua_State* L, int nargs, int nresults, _lua_KContext ctx, _lua_KFunction k)
 {
     return dyn_sol::api.lua_callk(L, nargs, nresults, ctx, k);
@@ -1268,62 +1268,62 @@ inline int(lua_pcallk)(lua_State* L, int nargs, int nresults, int errfunc, _lua_
 {
     return dyn_sol::api.lua_pcallk(L, nargs, nresults, errfunc, ctx, k);
 }
-    #endif
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline int(lua_load)(lua_State* L, _lua_Reader reader, void* dt, const char* chunkname, const char* mode)
 {
     return dyn_sol::api.lua_load(L, reader, dt, chunkname, mode);
 }
-    #else
+        #else
 inline int(lua_load)(lua_State* L, _lua_Reader reader, void* dt, const char* chunkname)
 {
     return dyn_sol::api.lua_load(L, reader, dt, chunkname);
 }
-    #endif
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline int(lua_dump)(lua_State* L, _lua_Writer writer, void* data, int strip)
 {
     return dyn_sol::api.lua_dump(L, writer, data, strip);
 }
-    #else
+        #else
 inline int(lua_dump)(lua_State* L, _lua_Writer writer, void* data)
 {
     return dyn_sol::api.lua_dump(L, writer, data);
 }
-    #endif
+        #endif
 
 // Coroutine helpers
 inline int(lua_isyieldable)(lua_State* L)
 {
     return dyn_sol::api.lua_isyieldable(L);
 }
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline int(lua_yield)(lua_State* L, int nresults)
 {
     return dyn_sol::api.lua_yield(L, nresults);
 }
-    #else
+        #else
 inline int(lua_yieldk)(lua_State* L, int nresults, _lua_KContext ctx, _lua_KFunction k)
 {
     return dyn_sol::api.lua_yieldk(L, nresults, ctx, k);
 }
-    #endif
-    #if defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if defined(DYN_SOL_USE_LUA54)
 inline int(lua_resume)(lua_State* L, lua_State* from, int narg, int* nresults)
 {
     return dyn_sol::api.lua_resume(L, from, narg, nresults);
 }
-    #elif defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53)
+        #elif defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53)
 inline int(lua_resume)(lua_State* L, lua_State* from, int narg)
 {
     return dyn_sol::api.lua_resume(L, from, narg);
 }
-    #else
+        #else
 inline int(lua_resume)(lua_State* L, int narg)
 {
     return dyn_sol::api.lua_resume(L, narg);
 }
-    #endif
+        #endif
 inline int(lua_status)(lua_State* L)
 {
     return dyn_sol::api.lua_status(L);
@@ -1391,12 +1391,12 @@ inline int(luaopen_math)(lua_State* L)
 {
     return dyn_sol::api.luaopen_math(L);
 }
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline int(luaopen_bit)(lua_State* L)
 {
     return dyn_sol::api.luaopen_bit(L);
 }
-    #endif
+        #endif
 inline int(luaopen_debug)(lua_State* L)
 {
     return dyn_sol::api.luaopen_debug(L);
@@ -1406,7 +1406,7 @@ inline int(luaopen_package)(lua_State* L)
 {
     return dyn_sol::api.luaopen_package(L);
 }
-    #if defined(DYN_SOL_USE_LUA55)
+        #if defined(DYN_SOL_USE_LUA55)
 inline void(luaL_openselectedlibs)(lua_State* L, int load, int preload)
 {
     return dyn_sol::api.luaL_openselectedlibs(L, load, preload);
@@ -1416,21 +1416,21 @@ inline void(luaL_openlibs)(lua_State* L)
 {
     return dyn_sol::api.luaL_openselectedlibs(L, ~0, 0);
 }
-    #else
+        #else
 inline void(luaL_openlibs)(lua_State* L)
 {
     return dyn_sol::api.luaL_openlibs(L);
 }
-    #endif
+        #endif
 
-    // Auxillary
-    #if !defined(DYN_SOL_USE_LUA54)
+        // Auxillary
+        #if !defined(DYN_SOL_USE_LUA54)
 inline void(luaL_openlib)(lua_State* L, const char* libname, const luaL_Reg* l, int nup)
 {
     return dyn_sol::api.luaL_openlib(L, libname, l, nup);
 }
-    #endif
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline void(luaL_register)(lua_State* L, const char* libname, const luaL_Reg* l)
 {
     return dyn_sol::api.luaL_register(L, libname, l);
@@ -1440,7 +1440,7 @@ inline int(luaL_typerror)(lua_State* L, int narg, const char* tname)
 {
     return dyn_sol::api.luaL_typerror(L, narg, tname);
 }
-    #endif
+        #endif
 inline int(luaL_getmetafield)(lua_State* L, int obj, const char* e)
 {
     return dyn_sol::api.luaL_getmetafield(L, obj, e);
@@ -1541,7 +1541,7 @@ inline void(luaL_unref)(lua_State* L, int t, int ref)
 {
     return dyn_sol::api.luaL_unref(L, t, ref);
 }
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
 inline int(luaL_loadfile)(lua_State* L, const char* filename)
 {
     return dyn_sol::api.luaL_loadfile(L, filename);
@@ -1561,12 +1561,12 @@ inline char*(luaL_prepbuffer)(luaL_Buffer * B)
 {
     return dyn_sol::api.luaL_prepbuffer(B);
 }
-    #else
+        #else
 inline int(luaL_loadbufferx)(lua_State* L, const char* buff, size_t sz, const char* name, const char* mode)
 {
     return dyn_sol::api.luaL_loadbufferx(L, buff, sz, name, mode);
 }
-    #endif
+        #endif
 inline int(luaL_loadstring)(lua_State* L, const char* s)
 {
     return dyn_sol::api.luaL_loadstring(L, s);
@@ -1607,8 +1607,8 @@ inline void(luaL_pushresult)(luaL_Buffer* B)
     return dyn_sol::api.luaL_pushresult(B);
 }
 
-    // 5.2+ stack helpers
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        // 5.2+ stack helpers
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline int(lua_compare)(lua_State* L, int idx1, int idx2, int op)
 {
     return dyn_sol::api.lua_compare(L, idx1, idx2, op);
@@ -1618,17 +1618,17 @@ inline void(lua_len)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_len(L, idx);
 }
-        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+            #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline int(lua_rawgetp)(lua_State* L, int idx, const void* p)
 {
     return dyn_sol::api.lua_rawgetp(L, idx, p);
 }
-        #else
+            #else
 inline void(lua_rawgetp)(lua_State* L, int idx, const void* p)
 {
     return dyn_sol::api.lua_rawgetp(L, idx, p);
 }
-        #endif
+            #endif
 inline void(lua_rawsetp)(lua_State* L, int idx, const void* p)
 {
     return dyn_sol::api.lua_rawsetp(L, idx, p);
@@ -1638,21 +1638,21 @@ inline void(lua_arith)(lua_State* L, int op)
 {
     return dyn_sol::api.lua_arith(L, op);
 }
-        #if defined(DYN_SOL_USE_LUA54)
+            #if defined(DYN_SOL_USE_LUA54)
 inline _lua_Number(lua_version)(lua_State* L)
 {
     return dyn_sol::api.lua_version(L);
 }
-        #else
+            #else
 inline const _lua_Number*(lua_version)(lua_State * L)
 {
     return dyn_sol::api.lua_version(L);
 }
+            #endif
         #endif
-    #endif
 
-    // 5.3+ integer and numeric-index helpers
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        // 5.3+ integer and numeric-index helpers
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline void(lua_copy)(lua_State* L, int fromidx, int toidx)
 {
     return dyn_sol::api.lua_copy(L, fromidx, toidx);
@@ -1672,10 +1672,10 @@ inline int(lua_isinteger)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_isinteger(L, idx);
 }
-    #endif
+        #endif
 
-    // User values
-    #if defined(DYN_SOL_USE_LUA52)
+        // User values
+        #if defined(DYN_SOL_USE_LUA52)
 inline void(lua_getuservalue)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_getuservalue(L, idx);
@@ -1685,7 +1685,7 @@ inline void(lua_setuservalue)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_setuservalue(L, idx);
 }
-    #elif defined(DYN_SOL_USE_LUA53)
+        #elif defined(DYN_SOL_USE_LUA53)
 inline int(lua_getuservalue)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_getuservalue(L, idx);
@@ -1695,7 +1695,7 @@ inline void(lua_setuservalue)(lua_State* L, int idx)
 {
     return dyn_sol::api.lua_setuservalue(L, idx);
 }
-    #elif defined(DYN_SOL_USE_LUA54)
+        #elif defined(DYN_SOL_USE_LUA54)
 inline int(lua_getiuservalue)(lua_State* L, int idx, int n)
 {
     return dyn_sol::api.lua_getiuservalue(L, idx, n);
@@ -1705,7 +1705,7 @@ inline int(lua_setiuservalue)(lua_State* L, int idx, int n)
 {
     return dyn_sol::api.lua_setiuservalue(L, idx, n);
 }
-    #endif
+        #endif
 
 // Debug / introspection
 inline int(lua_getstack)(lua_State* L, int level, struct lua_Debug* ar)
@@ -1728,8 +1728,8 @@ inline const char*(lua_setupvalue)(lua_State * L, int funcindex, int n)
     return dyn_sol::api.lua_setupvalue(L, funcindex, n);
 }
 
-    // 5.2+ auxiliary-library helpers
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        // 5.2+ auxiliary-library helpers
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
 inline void(luaL_setfuncs)(lua_State* L, const luaL_Reg* l, int nup)
 {
     return dyn_sol::api.luaL_setfuncs(L, l, nup);
@@ -1739,17 +1739,17 @@ inline void(luaL_requiref)(lua_State* L, const char* modname, _lua_CFunction ope
 {
     return dyn_sol::api.luaL_requiref(L, modname, openf, glb);
 }
-        #if defined(DYN_SOL_USE_LUA52)
+            #if defined(DYN_SOL_USE_LUA52)
 inline int(luaL_len)(lua_State* L, int idx)
 {
     return dyn_sol::api.luaL_len(L, idx);
 }
-        #else
+            #else
 inline _lua_Integer(luaL_len)(lua_State* L, int idx)
 {
     return dyn_sol::api.luaL_len(L, idx);
 }
-        #endif
+            #endif
 inline const char*(luaL_tolstring)(lua_State * L, int idx, size_t* len)
 {
     return dyn_sol::api.luaL_tolstring(L, idx, len);
@@ -1799,21 +1799,21 @@ inline size_t(lua_stringtonumber)(lua_State* L, const char* s)
 {
     return dyn_sol::api.lua_stringtonumber(L, s);
 }
-        #if defined(DYN_SOL_USE_LUA52)
+            #if defined(DYN_SOL_USE_LUA52)
 inline void(luaL_checkversion_)(lua_State* L, _lua_Number ver)
 {
     return dyn_sol::api.luaL_checkversion_(L, ver);
 }
-        #else
+            #else
 inline void(luaL_checkversion_)(lua_State* L, _lua_Number ver, size_t sz)
 {
     return dyn_sol::api.luaL_checkversion_(L, ver, sz);
 }
+            #endif
         #endif
-    #endif
 
-    // LuaJIT (2.1.0-beta3)
-    #if defined(DYN_SOL_USE_LUAJIT)
+        // LuaJIT (2.1.0-beta3)
+        #if defined(DYN_SOL_USE_LUAJIT)
 inline int(luaopen_ffi)(lua_State* L)
 {
     return dyn_sol::api.luaopen_ffi(L);
@@ -1843,8 +1843,8 @@ inline const char*(luaJIT_profile_dumpstack)(lua_State * L, const char* fmt, int
 {
     return dyn_sol::api.luaJIT_profile_dumpstack(L, fmt, depth, len);
 }
-    #endif
+        #endif
 
-#endif
+    #endif
 
 #endif

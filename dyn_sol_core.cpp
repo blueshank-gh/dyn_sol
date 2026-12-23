@@ -74,7 +74,7 @@ namespace dyn_sol
     static std::vector<std::string> g_missing_required;
     static std::vector<std::string> g_missing_optional;
 
-#if defined(DYN_SOL_USE_LUAU)
+    #if defined(DYN_SOL_USE_LUAU)
     static bool luau_is_bytecode(const char* data, size_t size)
     {
         if (!data || size < 3)
@@ -206,7 +206,7 @@ namespace dyn_sol
         api.lua_concat(L, 2);
         api.lua_error(L);
     }
-#endif
+    #endif
 
     struct symbol_entry
     {
@@ -217,20 +217,20 @@ namespace dyn_sol
 
     static void* resolve_symbol(dyn_handle_t handle, const char* name)
     {
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
         return reinterpret_cast<void*>(GetProcAddress(handle, name));
-#else
+    #else
         return dlsym(handle, name);
-#endif
+    #endif
     }
 
     static dyn_handle_t load_library_from_path(const char* path)
     {
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
         return LoadLibraryA(path);
-#else
+    #else
         return dlopen(path, RTLD_NOW | RTLD_GLOBAL);
-#endif
+    #endif
     }
 
     static const char* base_name_of(const char* path)
@@ -246,7 +246,7 @@ namespace dyn_sol
 
     static dyn_handle_t handle_library_from_path(const char* path)
     {
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
         HMODULE h = GetModuleHandleA(path);
         if (!h)
         {
@@ -255,7 +255,7 @@ namespace dyn_sol
                 h = GetModuleHandleA(base);
         }
         return h;
-#else
+    #else
         dyn_handle_t h = dlopen(path, RTLD_LAZY);
         if (!h)
         {
@@ -264,34 +264,34 @@ namespace dyn_sol
                 h = dlopen(base, RTLD_LAZY);
         }
         return h;
-#endif
+    #endif
     }
 
     static dyn_handle_t handle_loaded_library(const char* name)
     {
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
         return GetModuleHandleA(name);
-#elif defined(RTLD_NOLOAD)
+    #elif defined(RTLD_NOLOAD)
         return dlopen(name, RTLD_NOW | RTLD_GLOBAL | RTLD_NOLOAD);
-#else
+    #else
         (void)name;
         return NULL;
-#endif
+    #endif
     }
 
     static dyn_handle_t handle_library_self(void)
     {
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
         HMODULE handle = NULL;
         GetModuleHandleExA(
             GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&handle_library_self, &handle);
         return handle;
-#else
+    #else
         Dl_info info;
         if (dladdr((void*)&handle_library_self, &info) && info.dli_fname)
             return dlopen(info.dli_fname, RTLD_LAZY | RTLD_NOLOAD);
         return NULL;
-#endif
+    #endif
     }
 
     static bool exports_lua(dyn_handle_t handle)
@@ -305,7 +305,7 @@ namespace dyn_sol
         auto req = [&table](const char* name, void** slot) { table.push_back({ name, slot, true }); };
         auto opt = [&table](const char* name, void** slot) { table.push_back({ name, slot, false }); };
 
-#if defined(DYN_SOL_USE_LUAU)
+    #if defined(DYN_SOL_USE_LUAU)
         req("lua_newstate", reinterpret_cast<void**>(&t.lua_newstate));
         req("lua_close", reinterpret_cast<void**>(&t.lua_close));
         req("lua_newthread", reinterpret_cast<void**>(&t.lua_newthread));
@@ -462,26 +462,26 @@ namespace dyn_sol
         opt("lua_getinfo", reinterpret_cast<void**>(&t.lua_getinfo));
         opt("lua_getupvalue", reinterpret_cast<void**>(&t.lua_getupvalue));
         opt("lua_setupvalue", reinterpret_cast<void**>(&t.lua_setupvalue));
-#else
+    #else
         req("lua_newstate", reinterpret_cast<void**>(&t.lua_newstate));
         req("lua_close", reinterpret_cast<void**>(&t.lua_close));
         req("lua_newthread", reinterpret_cast<void**>(&t.lua_newthread));
         req("lua_atpanic", reinterpret_cast<void**>(&t.lua_atpanic));
 
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         opt("lua_absindex", reinterpret_cast<void**>(&t.lua_absindex));
-    #endif
+        #endif
         req("lua_gettop", reinterpret_cast<void**>(&t.lua_gettop));
         req("lua_settop", reinterpret_cast<void**>(&t.lua_settop));
         req("lua_pushvalue", reinterpret_cast<void**>(&t.lua_pushvalue));
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         opt("lua_rotate", reinterpret_cast<void**>(&t.lua_rotate));
-    #endif
-    #if !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("lua_remove", reinterpret_cast<void**>(&t.lua_remove));
         opt("lua_insert", reinterpret_cast<void**>(&t.lua_insert));
         opt("lua_replace", reinterpret_cast<void**>(&t.lua_replace));
-    #endif
+        #endif
         req("lua_checkstack", reinterpret_cast<void**>(&t.lua_checkstack));
         req("lua_xmove", reinterpret_cast<void**>(&t.lua_xmove));
 
@@ -491,21 +491,21 @@ namespace dyn_sol
         req("lua_isuserdata", reinterpret_cast<void**>(&t.lua_isuserdata));
         req("lua_type", reinterpret_cast<void**>(&t.lua_type));
         req("lua_typename", reinterpret_cast<void**>(&t.lua_typename));
-    #if !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA54)
         opt("lua_equal", reinterpret_cast<void**>(&t.lua_equal));
         opt("lua_lessthan", reinterpret_cast<void**>(&t.lua_lessthan));
-    #endif
+        #endif
         req("lua_rawequal", reinterpret_cast<void**>(&t.lua_rawequal));
 
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         req("lua_tonumber", reinterpret_cast<void**>(&t.lua_tonumber));
         req("lua_tointeger", reinterpret_cast<void**>(&t.lua_tointeger));
         req("lua_objlen", reinterpret_cast<void**>(&t.lua_objlen));
-    #else
+        #else
         req("lua_tonumberx", reinterpret_cast<void**>(&t.lua_tonumberx));
         req("lua_tointegerx", reinterpret_cast<void**>(&t.lua_tointegerx));
         req("lua_rawlen", reinterpret_cast<void**>(&t.lua_rawlen));
-    #endif
+        #endif
         req("lua_toboolean", reinterpret_cast<void**>(&t.lua_toboolean));
         req("lua_tolstring", reinterpret_cast<void**>(&t.lua_tolstring));
         req("lua_tocfunction", reinterpret_cast<void**>(&t.lua_tocfunction));
@@ -525,57 +525,57 @@ namespace dyn_sol
         req("lua_pushlightuserdata", reinterpret_cast<void**>(&t.lua_pushlightuserdata));
         req("lua_pushthread", reinterpret_cast<void**>(&t.lua_pushthread));
 
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
-    // 5.1 and LuaJIT define lua_getglobal as a macro over lua_getfield.
-    #else
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        // 5.1 and LuaJIT define lua_getglobal as a macro over lua_getfield.
+        #else
         req("lua_getglobal", reinterpret_cast<void**>(&t.lua_getglobal));
-    #endif
+        #endif
         req("lua_gettable", reinterpret_cast<void**>(&t.lua_gettable));
         req("lua_getfield", reinterpret_cast<void**>(&t.lua_getfield));
         req("lua_rawget", reinterpret_cast<void**>(&t.lua_rawget));
         req("lua_rawgeti", reinterpret_cast<void**>(&t.lua_rawgeti));
         req("lua_createtable", reinterpret_cast<void**>(&t.lua_createtable));
-    #if defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA54)
         req("lua_newuserdatauv", reinterpret_cast<void**>(&t.lua_newuserdatauv));
-    #else
+        #else
         req("lua_newuserdata", reinterpret_cast<void**>(&t.lua_newuserdata));
-    #endif
+        #endif
         req("lua_getmetatable", reinterpret_cast<void**>(&t.lua_getmetatable));
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("lua_getfenv", reinterpret_cast<void**>(&t.lua_getfenv));
-    #endif
+        #endif
 
         req("lua_settable", reinterpret_cast<void**>(&t.lua_settable));
         req("lua_setfield", reinterpret_cast<void**>(&t.lua_setfield));
         req("lua_rawset", reinterpret_cast<void**>(&t.lua_rawset));
         req("lua_rawseti", reinterpret_cast<void**>(&t.lua_rawseti));
         req("lua_setmetatable", reinterpret_cast<void**>(&t.lua_setmetatable));
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("lua_setfenv", reinterpret_cast<void**>(&t.lua_setfenv));
-    #endif
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         req("lua_setglobal", reinterpret_cast<void**>(&t.lua_setglobal));
-    #endif
+        #endif
 
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         req("lua_call", reinterpret_cast<void**>(&t.lua_call));
         req("lua_pcall", reinterpret_cast<void**>(&t.lua_pcall));
         opt("lua_cpcall", reinterpret_cast<void**>(&t.lua_cpcall));
-    #else
+        #else
         req("lua_callk", reinterpret_cast<void**>(&t.lua_callk));
         req("lua_pcallk", reinterpret_cast<void**>(&t.lua_pcallk));
-    #endif
+        #endif
         req("lua_load", reinterpret_cast<void**>(&t.lua_load));
         opt("lua_dump", reinterpret_cast<void**>(&t.lua_dump));
 
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         opt("lua_isyieldable", reinterpret_cast<void**>(&t.lua_isyieldable));
-    #endif
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         req("lua_yield", reinterpret_cast<void**>(&t.lua_yield));
-    #else
+        #else
         req("lua_yieldk", reinterpret_cast<void**>(&t.lua_yieldk));
-    #endif
+        #endif
         opt("lua_resume", reinterpret_cast<void**>(&t.lua_resume));
         req("lua_status", reinterpret_cast<void**>(&t.lua_status));
 
@@ -593,25 +593,25 @@ namespace dyn_sol
         opt("luaopen_os", reinterpret_cast<void**>(&t.luaopen_os));
         opt("luaopen_string", reinterpret_cast<void**>(&t.luaopen_string));
         opt("luaopen_math", reinterpret_cast<void**>(&t.luaopen_math));
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("luaopen_bit", reinterpret_cast<void**>(&t.luaopen_bit));
-    #endif
+        #endif
         opt("luaopen_debug", reinterpret_cast<void**>(&t.luaopen_debug));
         opt("luaopen_package", reinterpret_cast<void**>(&t.luaopen_package));
-    #if defined(DYN_SOL_USE_LUA55)
+        #if defined(DYN_SOL_USE_LUA55)
         req("luaL_openselectedlibs", reinterpret_cast<void**>(&t.luaL_openselectedlibs));
         opt("luaL_makeseed", reinterpret_cast<void**>(&t.luaL_makeseed));
-    #else
+        #else
         opt("luaL_openlibs", reinterpret_cast<void**>(&t.luaL_openlibs));
-    #endif
+        #endif
 
-    #if !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA54)
         opt("luaL_openlib", reinterpret_cast<void**>(&t.luaL_openlib));
-    #endif
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #endif
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("luaL_register", reinterpret_cast<void**>(&t.luaL_register));
         opt("luaL_typerror", reinterpret_cast<void**>(&t.luaL_typerror));
-    #endif
+        #endif
         req("luaL_getmetafield", reinterpret_cast<void**>(&t.luaL_getmetafield));
         opt("luaL_callmeta", reinterpret_cast<void**>(&t.luaL_callmeta));
         req("luaL_argerror", reinterpret_cast<void**>(&t.luaL_argerror));
@@ -631,29 +631,29 @@ namespace dyn_sol
         opt("luaL_checkoption", reinterpret_cast<void**>(&t.luaL_checkoption));
         req("luaL_ref", reinterpret_cast<void**>(&t.luaL_ref));
         req("luaL_unref", reinterpret_cast<void**>(&t.luaL_unref));
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("luaL_loadfile", reinterpret_cast<void**>(&t.luaL_loadfile));
         opt("luaL_loadbuffer", reinterpret_cast<void**>(&t.luaL_loadbuffer));
-    #endif
+        #endif
         req("luaL_loadstring", reinterpret_cast<void**>(&t.luaL_loadstring));
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         opt("luaL_loadbufferx", reinterpret_cast<void**>(&t.luaL_loadbufferx));
-    #endif
+        #endif
         req("luaL_newstate", reinterpret_cast<void**>(&t.luaL_newstate));
         opt("luaL_gsub", reinterpret_cast<void**>(&t.luaL_gsub));
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("luaL_findtable", reinterpret_cast<void**>(&t.luaL_findtable));
-    #endif
+        #endif
         opt("luaL_buffinit", reinterpret_cast<void**>(&t.luaL_buffinit));
-    #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
+        #if !defined(DYN_SOL_USE_LUA52) && !defined(DYN_SOL_USE_LUA53) && !defined(DYN_SOL_USE_LUA54)
         opt("luaL_prepbuffer", reinterpret_cast<void**>(&t.luaL_prepbuffer));
-    #endif
+        #endif
         opt("luaL_addlstring", reinterpret_cast<void**>(&t.luaL_addlstring));
         opt("luaL_addstring", reinterpret_cast<void**>(&t.luaL_addstring));
         opt("luaL_addvalue", reinterpret_cast<void**>(&t.luaL_addvalue));
         opt("luaL_pushresult", reinterpret_cast<void**>(&t.luaL_pushresult));
 
-    #if defined(DYN_SOL_USE_LUAJIT)
+        #if defined(DYN_SOL_USE_LUAJIT)
         opt("luaopen_jit", reinterpret_cast<void**>(&t.luaopen_jit));
         opt("luaopen_ffi", reinterpret_cast<void**>(&t.luaopen_ffi));
         opt("luaJIT_setmode", reinterpret_cast<void**>(&t.luaJIT_setmode));
@@ -661,37 +661,37 @@ namespace dyn_sol
         opt("luaJIT_profile_stop", reinterpret_cast<void**>(&t.luaJIT_profile_stop));
         opt("luaJIT_profile_dumpstack", reinterpret_cast<void**>(&t.luaJIT_profile_dumpstack));
         opt("LUAJIT_VERSION_SYM", reinterpret_cast<void**>(&t.LUAJIT_VERSION_SYM));
-    #endif
+        #endif
 
-    // 5.2+ stack helpers
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        // 5.2+ stack helpers
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         req("lua_compare", reinterpret_cast<void**>(&t.lua_compare));
         req("lua_len", reinterpret_cast<void**>(&t.lua_len));
         req("lua_rawgetp", reinterpret_cast<void**>(&t.lua_rawgetp));
         req("lua_rawsetp", reinterpret_cast<void**>(&t.lua_rawsetp));
         opt("lua_arith", reinterpret_cast<void**>(&t.lua_arith));
         opt("lua_version", reinterpret_cast<void**>(&t.lua_version));
-    #endif
+        #endif
 
-    // 5.3+ integer and numeric-index helpers
-    #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        // 5.3+ integer and numeric-index helpers
+        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         req("lua_copy", reinterpret_cast<void**>(&t.lua_copy));
         req("lua_geti", reinterpret_cast<void**>(&t.lua_geti));
         req("lua_seti", reinterpret_cast<void**>(&t.lua_seti));
         req("lua_isinteger", reinterpret_cast<void**>(&t.lua_isinteger));
-    #endif
+        #endif
 
-    // User values
-    #if defined(DYN_SOL_USE_LUA52)
+        // User values
+        #if defined(DYN_SOL_USE_LUA52)
         req("lua_getuservalue", reinterpret_cast<void**>(&t.lua_getuservalue));
         req("lua_setuservalue", reinterpret_cast<void**>(&t.lua_setuservalue));
-    #elif defined(DYN_SOL_USE_LUA53)
+        #elif defined(DYN_SOL_USE_LUA53)
         req("lua_getuservalue", reinterpret_cast<void**>(&t.lua_getuservalue));
         req("lua_setuservalue", reinterpret_cast<void**>(&t.lua_setuservalue));
-    #elif defined(DYN_SOL_USE_LUA54)
+        #elif defined(DYN_SOL_USE_LUA54)
         req("lua_getiuservalue", reinterpret_cast<void**>(&t.lua_getiuservalue));
         req("lua_setiuservalue", reinterpret_cast<void**>(&t.lua_setiuservalue));
-    #endif
+        #endif
 
         // Debug / introspection
         opt("lua_getstack", reinterpret_cast<void**>(&t.lua_getstack));
@@ -699,8 +699,8 @@ namespace dyn_sol
         opt("lua_getupvalue", reinterpret_cast<void**>(&t.lua_getupvalue));
         opt("lua_setupvalue", reinterpret_cast<void**>(&t.lua_setupvalue));
 
-    // 5.2+ auxiliary-library helpers
-    #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+        // 5.2+ auxiliary-library helpers
+        #if defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         req("luaL_setfuncs", reinterpret_cast<void**>(&t.luaL_setfuncs));
         req("luaL_requiref", reinterpret_cast<void**>(&t.luaL_requiref));
         req("luaL_len", reinterpret_cast<void**>(&t.luaL_len));
@@ -713,14 +713,14 @@ namespace dyn_sol
         req("luaL_prepbuffsize", reinterpret_cast<void**>(&t.luaL_prepbuffsize));
         req("luaL_pushresultsize", reinterpret_cast<void**>(&t.luaL_pushresultsize));
         req("luaL_buffinitsize", reinterpret_cast<void**>(&t.luaL_buffinitsize));
-        #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
+            #if defined(DYN_SOL_USE_LUA53) || defined(DYN_SOL_USE_LUA54)
         req("lua_stringtonumber", reinterpret_cast<void**>(&t.lua_stringtonumber));
-        #else
+            #else
         opt("lua_stringtonumber", reinterpret_cast<void**>(&t.lua_stringtonumber));
-        #endif
+            #endif
         opt("luaL_checkversion_", reinterpret_cast<void**>(&t.luaL_checkversion_));
+        #endif
     #endif
-#endif
 
         return table;
     }
@@ -761,7 +761,7 @@ namespace dyn_sol
             }
         }
 
-#if defined(DYN_SOL_USE_LUAU)
+    #if defined(DYN_SOL_USE_LUAU)
         api.luaL_ref = &luau_L_ref;
         api.luaL_unref = &luau_L_unref;
         api.luaL_loadstring = &luau_L_loadstring;
@@ -769,7 +769,7 @@ namespace dyn_sol
         api.luaL_loadbufferx = &luau_L_loadbufferx;
         api.lua_pushfstringL = &luau_pushfstringL;
         api.luaL_errorL = &luau_L_errorL;
-#endif
+    #endif
 
         api.module_handle = handle;
 
@@ -803,7 +803,7 @@ namespace dyn_sol
     {
         dyn_handle_t self = handle_library_self();
 
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
         if (bind_host_handle(GetModuleHandleA(NULL), self, out_error))
         {
             return true;
@@ -838,7 +838,7 @@ namespace dyn_sol
                 return true;
             }
         }
-#else
+    #else
         if (bind_host_handle(dlopen(NULL, RTLD_NOW | RTLD_GLOBAL), self, out_error))
         {
             return true;
@@ -855,7 +855,7 @@ namespace dyn_sol
                 return true;
             }
         }
-#endif
+    #endif
 
         if (out_error)
         {
@@ -875,13 +875,13 @@ namespace dyn_sol
         {
             if (out_error)
             {
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
                 DWORD err = GetLastError();
                 *out_error = "could not locate or load " + std::string(path) + " (error " + std::to_string(err) + ")";
-#else
+    #else
                 const char* e = dlerror();
                 *out_error = std::string("could not locate or load ") + path + ": " + (e ? e : "<unknown>");
-#endif
+    #endif
             }
             return false;
         }
@@ -895,13 +895,13 @@ namespace dyn_sol
         {
             if (out_error)
             {
-#if defined(_WIN32) || defined(_WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
                 DWORD err = GetLastError();
                 *out_error = "LoadLibrary failed with code " + std::to_string(err);
-#else
+    #else
                 const char* e = dlerror();
                 *out_error = std::string("dlopen failed: ") + (e ? e : "<unknown>");
-#endif
+    #endif
             }
             return false;
         }
@@ -944,38 +944,38 @@ namespace dyn_sol
                 reason += m + ", ";
         }
 
-#if defined(DYN_SOL_USE_LUAU)
+    #if defined(DYN_SOL_USE_LUAU)
         if (!api.lua_objlen)
             reason += "missing lua_objlen (Luau); ";
         if (!api.lua_newuserdatatagged)
             reason += "missing lua_newuserdatatagged (Luau); ";
         if (!api.luau_load)
             reason += "missing luau_load (Luau); ";
-#elif defined(DYN_SOL_USE_LUA55)
+    #elif defined(DYN_SOL_USE_LUA55)
         if (!api.lua_rawlen)
             reason += "missing lua_rawlen (5.5); ";
         if (!api.lua_newuserdatauv)
             reason += "missing lua_newuserdatauv (5.5); ";
         if (!api.luaL_openselectedlibs)
             reason += "missing luaL_openselectedlibs (5.5); ";
-#elif defined(DYN_SOL_USE_LUA54)
+    #elif defined(DYN_SOL_USE_LUA54)
         if (!api.lua_rawlen)
             reason += "missing lua_rawlen (5.4); ";
         if (!api.lua_newuserdatauv)
             reason += "missing lua_newuserdatauv (5.4); ";
-#elif defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53)
+    #elif defined(DYN_SOL_USE_LUA52) || defined(DYN_SOL_USE_LUA53)
         if (!api.lua_rawlen)
             reason += "missing lua_rawlen (5.2/5.3); ";
         if (!api.lua_newuserdata)
             reason += "missing lua_newuserdata (5.2/5.3); ";
-#else
+    #else
         if (!api.lua_objlen)
             reason += "missing lua_objlen (5.1/LuaJIT); ";
         if (!api.lua_newuserdata)
             reason += "missing lua_newuserdata (5.1/LuaJIT); ";
         if (!api.lua_cpcall)
             reason += "missing lua_cpcall (5.1/LuaJIT); ";
-#endif
+    #endif
 
         if (!reason.empty())
         {
